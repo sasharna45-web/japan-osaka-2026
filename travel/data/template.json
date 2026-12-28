@@ -1,0 +1,35 @@
+{
+  "id": "new-trip",
+  "title": "Новая поездка",
+  "subtitle": "Измените название, валюту, даты и места",
+  "country": "Япония",
+  "currency": "JPY",
+  "timeZone": "Asia/Tokyo",
+  "budgetMinor": 100000,
+  "softDailyMinor": 10000,
+  "theme": {"accent": "#e63946"},
+  "checklist": [{"id": "documents", "text": "Проверить документы"}],
+  "days": [
+    {
+      "id": "day-1",
+      "date": "2030-01-01",
+      "title": "Первый день",
+      "city": "Укажите город",
+      "taxi": "",
+      "planB": "Свободный вечер",
+      "places": [
+        {
+          "id": "visit-1",
+          "locationId": "location-1",
+          "name": "Укажите место",
+          "role": "visit",
+          "localAddress": "",
+          "minutes": 60,
+          "travelMinutes": 20,
+          "optional": false,
+          "note": "Пример, не реальная рекомендация."
+        }
+      ]
+    }
+  ]
+}

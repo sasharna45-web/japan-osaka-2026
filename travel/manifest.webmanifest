@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Путеводитель · шаблон путешествий",
+  "short_name": "Путеводитель",
+  "description": "Маршрут и расходы офлайн",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#0d0d0f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

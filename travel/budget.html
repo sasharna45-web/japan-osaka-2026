@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru" class="dark-theme">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Трекер · Путеводитель</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./budget.css">
+  <script defer src="./data/trips.js"></script>
+  <script defer src="./core.js"></script>
+  <script defer src="./budget-model.js"></script>
+  <script defer src="./budget.js"></script>
+  <script defer src="./offline.js"></script>
+  <meta name="robots" content="noindex, nofollow">
+</head>
+<body class="tracker-page">
+  <header class="budget-hero-old" id="top">
+    <div class="budget-hero-art" aria-hidden="true"><span>記帳</span><i></i></div>
+    <div class="budget-hero-content">
+      <div class="budget-hero-controls">
+        <a class="budget-back" href="./index.html">← Гид</a>
+        <button type="button" class="b-small b-theme" id="budget-theme" aria-label="Переключить тему" aria-pressed="true">☀</button>
+      </div>
+      <p class="budget-kicker" id="budget-hero-trip">Путешествие · трекер</p>
+      <h1>Трекер <span id="budget-year"></span></h1>
+      <p class="budget-subtitle">Дни · бюджет · расходы</p>
+      <label class="budget-trip-label"><span class="sr-only">Поездка</span><select id="budget-trip" aria-label="Выбрать поездку"></select></label>
+      <p class="budget-caption" id="sync-status" aria-live="polite">Локальный журнал · без передачи в облако</p>
+      <article class="b-balance" aria-label="Бюджет поездки">
+        <div class="b-card-heading"><span class="b-muted">Рабочий конверт</span><span id="budget-currency" class="b-pill"></span></div>
+        <span id="envelope-caption" class="b-envelope">—</span>
+        <div class="b-summary">
+          <div><small>План</small><b id="planned">—</b></div>
+          <div><small>Потрачено</small><b id="total-spent">—</b></div>
+          <div><small>Осталось</small><strong id="remaining" class="b-balance-value">—</strong></div>
+        </div>
+        <progress id="budget-progress" max="100" value="0" aria-label="Доля израсходованного рабочего бюджета">0%</progress>
+        <div class="b-budget-pace">
+          <span><b id="day-avg" class="b-large">—</b> <span class="b-muted">на день</span></span>
+          <small id="days-left" class="b-muted">—</small>
+        </div>
+      </article>
+    </div>
+  </header>
+  <nav class="budget-nav" aria-label="Разделы трекера">
+    <div class="budget-nav-inner">
+      <a href="./index.html" class="budget-nav-brand">旅</a>
+      <a data-open-section href="#exchange">Обмен</a>
+      <a data-open-section href="#today">День</a>
+      <a data-open-section href="#add">Трата</a>
+      <a data-open-section href="#days">Все дни</a>
+      <a data-open-section href="#categories">Категории</a>
+      <a data-open-section href="#tools">Сервис</a>
+    </div>
+  </nav>
+
+  <main class="budget-shell">
+    <p id="budget-error" class="budget-message budget-error" role="alert" hidden></p>
+    <section id="budget-content" hidden>
+      <details class="b-fold" id="exchange">
+        <summary><span><b>Обмен и лимиты</b><small>Фактический курс, конверт и остаток исходной валюты</small></span><i aria-hidden="true">▾</i></summary>
+        <div class="b-fold-panel">
+          <article class="b-card">
+            <div class="b-pair"><div><small>Обменено в валюту поездки</small><b id="exchanged">—</b></div><div><small>Резерв после обмена</small><b id="reserve">—</b></div></div>
+            <p class="b-muted">До первого обмена остаток считается по плану. Обмен не добавляет расход. Если пользуешься картой вместе с наличными, оставь рабочим лимитом план.</p>
+            <form id="exchange-form" novalidate class="b-mini-form">
+              <h3>Добавить обмен</h3>
+              <div class="b-entry-grid">
+                <label>Исходная валюта <input id="exchange-currency" type="text" pattern="[A-Za-z]{3}" maxlength="3" list="currency-options" value="USD" required><datalist id="currency-options"><option value="USD"><option value="EUR"><option value="RUB"><option value="JPY"><option value="CNY"><option value="KRW"><option value="THB"><option value="HKD"></datalist></label>
+                <label>Отдал <input id="exchange-from" type="text" inputmode="decimal" maxlength="20" required></label>
+                <label>Получил <input id="exchange-to" type="text" inputmode="decimal" maxlength="20" required></label>
+                <label>Остаток исходной валюты <input id="exchange-reserve" type="text" inputmode="decimal" maxlength="20" placeholder="необязательно"></label>
+              </div>
+              <label>Заметка <input id="exchange-note" type="text" maxlength="500" placeholder="необязательно"></label>
+              <span id="rate-hint" class="b-muted" aria-live="polite"></span>
+              <button class="b-primary" type="submit">Сохранить обмен</button>
+            </form>
+            <div class="b-list" id="exchange-list"></div>
+            <form id="limits-form" class="b-mini-form" novalidate>
+              <label>Рабочий лимит <select id="budget-mode"><option value="auto">По факту обмена, иначе план</option><option value="plan">Всегда план поездки</option></select></label>
+              <label>Мягкий лимит на день <input id="budget-soft" type="text" inputmode="decimal" maxlength="20" placeholder="автоматически"></label>
+              <small class="b-muted">Пусто · лимит рассчитывается по бюджету и длительности.</small>
+              <button class="b-secondary" type="submit">Сохранить лимиты</button>
+            </form>
+            <p id="settings-message" class="budget-message" role="status" hidden></p>
+          </article>
+        </div>
+      </details>
+
+      <details class="b-fold" id="today" open>
+        <summary><span><b>Сегодня / день</b><small>Траты выбранного дня и мягкий лимит</small></span><i aria-hidden="true">▾</i></summary>
+        <div class="b-fold-panel">
+          <article class="b-card">
+            <div class="b-card-heading b-day-heading">
+              <div><span class="b-muted">Выбранный день</span><h2 id="ledger-date">—</h2></div>
+              <div class="b-day-spend"><small>Потрачено</small><b id="day-spent">—</b><small>из <span id="daily-target">—</span></small></div>
+            </div>
+            <div class="b-day-nav"><button id="budget-prev-day" class="b-secondary" type="button">← День</button><button id="budget-today" class="b-secondary" type="button">Сегодня</button><button id="budget-next-day" class="b-secondary" type="button">День →</button></div>
+            <small id="pace-note" class="b-muted"></small>
+            <h3 class="b-list-title">Траты за день</h3>
+            <div id="expense-list" class="b-list"></div>
+            <p id="budget-day-message" class="budget-message" role="status" hidden></p>
+            <a data-open-section href="#add" class="b-secondary b-inline-action">＋ Добавить трату</a>
+            <a href="./index.html#dayMain" class="b-guide-link">Галочки по местам → в гиде</a>
+          </article>
+        </div>
+      </details>
+
+      <details class="b-fold" id="add" open>
+        <summary><span><b>Добавить трату</b><small>Еда, транспорт, входы, покупки — сумма за всю покупку</small></span><i aria-hidden="true">▾</i></summary>
+        <div class="b-fold-panel">
+          <article class="b-card b-entry">
+            <div class="b-card-heading"><h3>Новый расход</h3><span id="entry-unit" class="b-pill"></span></div>
+            <form id="expense-form" novalidate>
+              <div class="b-entry-grid">
+                <label>Сумма <input id="expense-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0" required maxlength="20"></label>
+                <label>День поездки <select id="expense-date" required></select></label>
+              </div>
+              <fieldset class="b-categories"><legend>Категория</legend><div id="category-buttons"></div></fieldset>
+              <label>Заметка <input id="expense-note" type="text" placeholder="Например, обед" maxlength="500" autocomplete="off"></label>
+              <button type="submit" class="b-primary">Добавить расход</button>
+              <button type="button" class="b-muted b-prefill" id="budget-prefill">Подставить мягкий лимит</button>
+            </form>
+            <p id="entry-message" class="budget-message" role="status" hidden></p>
+          </article>
+        </div>
+      </details>
+
+      <details class="b-fold" id="days">
+        <summary><span><b>Все дни</b><small>Сколько потратили по дням поездки</small></span><i aria-hidden="true">▾</i></summary>
+        <div class="b-fold-panel"><div id="day-list" class="b-list"></div></div>
+      </details>
+      <details class="b-fold" id="categories">
+        <summary><span><b>Категории расходов</b><small>Общие траты по направлениям</small></span><i aria-hidden="true">▾</i></summary>
+        <div class="b-fold-panel"><article class="b-card"><div id="category-totals" class="b-category-totals"></div></article></div>
+      </details>
+
+      <details class="b-fold" id="tools">
+        <summary><span><b>Сервис</b><small>Резервная копия и перенос между устройствами</small></span><i aria-hidden="true">▾</i></summary>
+        <div class="b-fold-panel">
+          <article class="b-card">
+            <p class="b-muted">Данные хранятся на этом устройстве. Для ручной синхронизации экспортируй файл на одном устройстве и импортируй на другом. Импорт объединяет операции без повторов и не заменяет весь журнал. Автоматической облачной синхронизации нет.</p>
+            <button id="backup-download" class="b-secondary" type="button">Экспорт JSON этой поездки</button>
+            <label class="b-file">Импорт JSON <input id="backup-file" type="file" accept=".json,application/json"></label>
+            <div id="backup-preview" class="b-preview" hidden>
+              <p id="preview-text" role="status"></p>
+              <button type="button" class="b-primary" id="backup-confirm">Объединить операции</button>
+              <button type="button" class="b-secondary" id="backup-cancel">Отменить</button>
+            </div>
+            <p class="budget-message" id="backup-message" role="status" hidden></p>
+            <small class="b-muted">Полного сброса в приложении нет. Для страховки регулярно сохраняй резервную копию.</small>
+          </article>
+        </div>
+      </details>
+      <p class="budget-footer">Курс определяется введёнными суммами. Журнал не отправляется в интернет.</p>
+    </section>
+  </main>
+  <nav class="budget-dock" aria-label="Меню путеводителя">
+    <a href="./index.html#dayMain"><b aria-hidden="true">◉</b>Сегодня</a>
+    <a href="./index.html#route"><b aria-hidden="true">≋</b>Маршрут</a>
+    <a href="./index.html#checklistSection"><b aria-hidden="true">✓</b>Чек-лист</a>
+    <a href="./budget.html" aria-current="page"><b aria-hidden="true">◈</b>Трекер</a>
+    <a href="./index.html#manage"><b aria-hidden="true">⋯</b>Настройки</a>
+  </nav>
+</body>
+</html>

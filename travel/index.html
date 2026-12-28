@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru" class="dark-theme">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0d0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Универсальный путеводитель</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./data/trips.js"></script>
+  <script defer src="./core.js"></script>
+  <script defer src="./budget-model.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./offline.js"></script>
+  <meta name="robots" content="noindex, nofollow">
+</head>
+<body>
+  <a class="skip-link" href="#content">К содержанию</a>
+  <header class="trip-hero hero" aria-labelledby="tripTitle" id="top">
+    <div class="hero-ornament" aria-hidden="true"><div class="hero-sun"></div><span class="hero-symbol">旅</span></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Универсальный путеводитель</p>
+      <h1 id="tripTitle">Путеводитель</h1>
+      <p id="tripSubtitle" class="hero-subtitle"></p>
+      <div class="hero-top"><span class="eyebrow" id="tripBadge">ЛИЧНЫЕ ПОЕЗДКИ</span><span class="hero-label" id="tripPhase"></span></div>
+      <div class="hero-actions"><label class="trip-picker"><span class="sr-only">Выбрать поездку</span><select id="tripSelect" aria-label="Выбрать поездку"></select></label><a class="budget-hero" href="./budget.html">📊 Трекер расходов</a></div>
+    </div>
+  </header>
+  <nav class="topbar nav" aria-label="Основное меню">
+    <div class="shell bar-inner nav__inner">
+      <a href="#top" class="brand nav__brand" aria-label="В начало путеводителя"><span aria-hidden="true">旅</span></a>
+      <div class="desktop-nav nav__links"><a href="#dayMain" id="navToday">Сегодня</a><a href="#route">Маршрут</a><a href="#checklistSection" id="navChecklist">Чек-лист</a><a href="./budget.html">Трекер</a><a href="#manage" id="navManage">Настройки</a></div>
+      <div class="header-actions"><span class="offline-chip" id="networkStatus">Локально</span><button class="icon-btn theme-btn" type="button" id="themeToggle" aria-pressed="true" aria-label="Светлая тема">☀</button><button class="icon-btn font-btn" type="button" id="fontToggle" aria-pressed="false" aria-label="Крупный шрифт">Aa</button></div>
+    </div>
+  </nav>
+  <main class="shell dashboard" id="content">
+    <div class="notice" id="appError" role="alert" hidden></div>
+    <section class="day-nav" id="route" aria-labelledby="routeTitle">
+      <div class="section-heading"><div><h2 id="routeTitle">Маршрут по дням</h2><p class="muted">Выбери день, чтобы открыть его план.</p></div><div class="day-jump"><button id="goToday" class="btn mini" type="button">Сегодня</button><button type="button" id="prevDay" class="icon-btn" aria-label="Предыдущий день">‹</button><button type="button" id="nextDay" class="icon-btn" aria-label="Следующий день">›</button><button type="button" id="addDay" class="icon-btn" aria-label="Добавить день">＋</button></div></div>
+      <div class="day-strip" id="dayStrip" aria-label="Выбрать день"></div>
+    </section>
+    <div class="day-layout">
+      <section class="day-main panel" id="dayMain" aria-label="План выбранного дня">
+        <div class="section-heading day-heading"><div><p class="eyebrow" id="dayKicker"></p><h2 id="dayTitle">Загрузка…</h2><p id="daySummary" class="muted summary"></p></div><button type="button" id="editDay" class="btn mini" aria-label="Изменить текущий день">Изменить</button></div>
+        <div class="progress-block" id="dayProgress" hidden><div class="progress-track"><div id="progressFill"></div></div><span id="progressText" class="muted"></span></div>
+        <div id="warnings" aria-live="polite"></div>
+        <ol class="place-list" id="placeList"></ol>
+        <button type="button" class="btn add-place" id="newPlace"><span aria-hidden="true">＋</span> Добавить место</button>
+      </section>
+      <aside class="day-aside" aria-label="Полезное сегодня">
+        <section class="panel taxi-panel" id="taxiPanel" aria-labelledby="taxiTitle">
+          <div class="section-heading compact"><div><p class="eyebrow">БЫСТРЫЙ ДОСТУП</p><h2 id="taxiTitle">Адрес для такси</h2></div><span class="address-mark" aria-hidden="true">⌖</span></div>
+          <p id="taxiAddress" class="taxi-address"></p><p id="taxiHotel" class="muted"></p><button class="btn full" type="button" id="copyTaxi">Скопировать адрес</button>
+        </section>
+        <section class="panel next-panel" id="tomorrowPanel" aria-labelledby="tomorrowTitle">
+          <p class="eyebrow" id="tomorrowKicker">ДАЛЬШЕ</p><h2 id="tomorrowTitle">Завтра</h2><p id="tomorrowSummary" class="muted"></p><button class="btn full" id="goTomorrow" type="button">Открыть день <span aria-hidden="true">→</span></button>
+        </section>
+      </aside>
+      <section class="plan-b panel" id="planBPanel" aria-labelledby="planBTitle" hidden>
+        <div class="section-heading compact"><div><p class="eyebrow">СВОБОДНЫЙ ВЫБОР</p><h2 id="planBTitle">План Б</h2></div><span class="pill neutral">необязательно</span></div><p id="planBNote" class="plan-note"></p><ol class="place-list optional-list" id="optionalPlaces"></ol>
+      </section>
+    </div>
+    <details class="panel checklist-panel fold" id="checklistSection" aria-labelledby="checklistTitle">
+      <summary class="fold-summary"><span class="fold-text"><span class="fold-title" id="checklistTitle">Чек-лист</span><span id="checklistSummary" class="muted"></span></span><span class="fold-chevron" aria-hidden="true">▾</span></summary>
+      <div class="fold-content"><ul class="check-list" id="checklistItems"></ul><button class="btn add-place" id="addChecklist" type="button">＋ Пункт</button></div>
+    </details>
+    <details class="panel manage-panel fold" id="manage" aria-labelledby="manageTitle">
+      <summary class="fold-summary"><span class="fold-text"><span class="fold-title" id="manageTitle">Настройки поездок</span><span class="muted">Новый маршрут · импорт · резервная копия</span></span><span class="fold-chevron" aria-hidden="true">▾</span></summary>
+      <div class="fold-content">
+      <div class="manage-grid"><button class="manage-btn" id="newTrip" type="button"><strong>＋ Новая поездка</strong><span>Шаблон: даты, валюта и город</span></button><button class="manage-btn" id="editTrip" type="button"><strong>Настройки поездки</strong><span>Название, цвет, адрес, лимит</span></button><button class="manage-btn" id="importTrip" type="button"><strong>Импорт JSON</strong><span>Вставить готовый план</span></button><button class="manage-btn" id="exportTrip" type="button"><strong>Экспорт JSON</strong><span>Чистый план для новой поездки</span></button><button class="manage-btn" id="backupTrip" type="button"><strong>Копия поездки</strong><span>План, отметки и расходы</span></button></div>
+      <p class="smallprint">Данные хранятся в этом браузере. Экспорт JSON содержит только план. Копия поездки включает план, отметки, чек-лист и журнал расходов. В трекере также доступен отдельный экспорт только расходов. Не публикуй файл с личными адресами и бронями.</p>
+      </div>
+    </details>
+    <footer class="foot"><a href="#top">旅 Путеводитель</a><span>Только локальные данные</span></footer>
+  </main>
+  <nav class="bottom-nav country-dock" aria-label="Быстрое меню"><a href="#dayMain" id="dockToday"><b aria-hidden="true">📅</b>Сегодня</a><a href="#route" id="dockRoute"><b aria-hidden="true">🗺️</b>Маршрут</a><a href="#checklistSection" id="dockChecklist"><b aria-hidden="true">✅</b>Чек-лист</a><a href="./budget.html"><b aria-hidden="true">📊</b>Трекер</a><a href="#manage" id="dockManage"><b aria-hidden="true">⚙️</b>Настройки</a></nav>
+  <dialog id="modal" aria-labelledby="modalTitle"><form id="modalForm" method="dialog"><div class="modal-head"><h2 id="modalTitle"></h2><button class="icon-btn" type="button" data-cancel aria-label="Закрыть">×</button></div><div id="modalBody"></div><div class="form-error" role="alert" id="modalError" hidden></div><div class="modal-actions"><button class="btn" data-cancel type="button">Отмена</button><button class="btn primary" type="submit" id="saveModal">Сохранить</button></div></form></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button id="toastUndo" type="button" hidden>Отменить</button></div>
+  <noscript><div class="notice">Для локальной работы путеводителя необходим JavaScript.</div></noscript>
+</body>
+</html>
